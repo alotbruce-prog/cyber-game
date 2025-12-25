@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>网络安全知识闯关</title>
+
+<style>
+body {
+  font-family: Arial, "Microsoft YaHei", sans-serif;
+  background: url("bg.jpg") no-repeat center center fixed;
+  background-size: cover;
+  text-align: center;
+  padding: 20px;
+  margin: 0;
+}
+
+#logo {
+  width: 120px;
+  margin-top: 10px;
+}
+
+h1 {
+  color: #fff;
+  text-shadow: 0 2px 6px rgba(0,0,0,.6);
+}
+
+#startBtn {
+  margin-top: 20px;
+}
+
+button {
+  width: 90%;
+  max-width: 320px;
+  padding: 14px;
+  margin: 8px auto;
+  font-size: 16px;
+  border: none;
+  border-radius: 10px;
+  background: linear-gradient(135deg,#3498db,#1abc9c);
+  color: #fff;
+  cursor: pointer;
+  transition: all .2s ease;
+}
+
+button:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 6px 12px rgba(0,0,0,.3);
+}
+
+button:active {
+  transform: scale(.96);
+}
+
+#gameArea {
+  background: rgba(255,255,255,.96);
+  padding: 20px;
+  border-radius: 16px;
+  max-width: 95%;
+  margin: 30px auto;
+  animation: fadeIn .5s ease;
+}
+
+.correct {
+  color: #27ae60;
+  animation: pop .4s ease;
+}
+
+.wrong {
+  color: #e74c3c;
+  animation: shake .4s ease;
+}
+
+footer {
+  margin-top: 30px;
+  font-size: 13px;
+  color: #eee;
+}
+
+@keyframes fadeIn {
+  from {opacity:0; transform:translateY(20px);}
+  to {opacity:1; transform:translateY(0);}
+}
+@keyframes pop {
+  from {transform:scale(.9);}
+  to {transform:scale(1);}
+}
+@keyframes shake {
+  0%{transform:translateX(0);}
+  25%{transform:translateX(-5px);}
+  50%{transform:translateX(5px);}
+  75%{transform:translateX(-5px);}
+  100%{transform:translateX(0);}
+}
+</style>
+</head>
+
+<body>
+
+<img id="logo" src="logo.png">
+<h1 id="title">网络安全知识闯关</h1>
+<button id="startBtn" onclick="startGame()">🚀 启动安全防御</button>
+
+<div id="gameArea" style="display:none;">
+  <h3 id="progress"></h3>
+  <h2 id="question"></h2>
+  <div id="options"></div>
+  <p id="result"></p>
+  <button id="nextBtn" style="display:none;" onclick="nextQuestion()">下一关</button>
+</div>
+
+<footer>
+本游戏仅用于网络安全知识学习，不涉及任何真实攻击行为
+</footer>
+
+<audio id="clickSound" src="click.mp3"></audio>
+<audio id="correctSound" src="correct.mp3"></audio>
+<audio id="finishSound" src="finish.mp3"></audio>
+
+<script>
+const levels = [
+{q:"收到要求重置密码的邮件，你应该？",o:["点击链接","检查发件人域名","转发同事"],a:1,e:"钓鱼邮件常伪造紧急通知"},
+{q:"以下哪个密码更安全？",o:["123456","password","R8#f2L@9"],a:2,e:"强密码应复杂且唯一"},
+{q:"公共 WiFi 下应避免？",o:["刷视频","登录网银","看新闻"],a:1,e:"公共 WiFi 可能被监听"},
+{q:"陌生人索要验证码？",o:["提供","核实身份","转发"],a:1,e:"验证码等同于密码"},
+{q:"系统更新提示应？",o:["忽略","立即更新","卸载"],a:1,e:"补丁修复漏洞"},
+{q:"捡到 U 盘应该？",o:["插电脑","交管理人员","格式化"],a:1,e:"U 盘可能带恶意程序"},
+{q:"陌生二维码应？",o:["直接扫","确认来源","转发"],a:1,e:"二维码可能跳转钓鱼网站"},
+{q:"社交软件权限应？",o:["全开","最小授权","不用管"],a:1,e:"最小权限原则"},
+{q:"云盘分享推荐？",o:["永久公开","设密码","不设限"],a:1,e:"防止数据泄露"},
+{q:"发现异常登录？",o:["忽略","改密码","发朋友圈"],a:1,e:"立即更改密码"},
+{q:"网站无 https？",o:["放心用","谨慎输入","继续登录"],a:1,e:"HTTPS 保护传输安全"},
+{q:"公司文件应？",o:["随便传","加密后发","发群"],a:1,e:"防止信息泄露"},
+{q:"陌生软件来源？",o:["随意装","官方渠道","破解版"],a:1,e:"防止木马"},
+{q:"弱密码风险？",o:["没事","易被破解","更方便"],a:1,e:"暴力破解风险高"},
+{q:"发现疑似诈骗？",o:["忽略","举报","转发"],a:1,e:"帮助他人防范风险"}
+];
+
+let index=0,score=0;
+
+function startGame(){
+document.getElementById("clickSound").play();
+title.style.display=startBtn.style.display="none";
+gameArea.style.display="block";
+show();
+}
+
+function show(){
+const l=levels[index];
+progress.innerText=`第 ${index+1} 关 / 共 ${levels.length} 关`;
+question.innerText=l.q;
+options.innerHTML="";
+result.innerText="";
+nextBtn.style.display="none";
+
+l.o.forEach((t,i)=>{
+let b=document.createElement("button");
+b.innerText=t;
+b.onclick=()=>check(i);
+options.appendChild(b);
+});
+}
+
+function check(i){
+const l=levels[index];
+document.getElementById("clickSound").play();
+if(i===l.a){
+score++;
+result.className="correct";
+result.innerText="✅ 正确！"+l.e;
+document.getElementById("correctSound").play();
+}else{
+result.className="wrong";
+result.innerText="❌ 错误！"+l.e;
+}
+nextBtn.style.display="inline";
+}
+
+function nextQuestion(){
+index++;
+if(index<levels.length){show();}
+else{
+document.getElementById("finishSound").play();
+let rate=score/levels.length;
+let title=rate>=0.8?"🏆 网络安全专家":rate>=0.5?"✅ 安全合格用户":"🌱 网络安全萌新";
+gameArea.innerHTML=`<h2>${title}</h2>
+<p>正确率：${Math.round(rate*100)}%</p>
+<button onclick="location.reload()">重新挑战</button>`;
+}
+}
+</script>
+
+</body>
+</html>
